@@ -1,0 +1,96 @@
+@model List<BorrowRecord>
+@{
+    ViewData["Title"] = "Loan History";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-clock-history"></i> Loan History</h2>
+    <div class="btn-group">
+        <a asp-action="History" class="btn btn-outline-secondary btn-sm @(ViewBag.StatusFilter == null ? "active" : "")">All</a>
+        <a asp-action="History" asp-route-status="borrowed" class="btn btn-outline-secondary btn-sm @(ViewBag.StatusFilter == "borrowed" ? "active" : "")">Borrowed</a>
+        <a asp-action="History" asp-route-status="overdue" class="btn btn-outline-secondary btn-sm @(ViewBag.StatusFilter == "overdue" ? "active" : "")">Overdue</a>
+        <a asp-action="History" asp-route-status="returned" class="btn btn-outline-secondary btn-sm @(ViewBag.StatusFilter == "returned" ? "active" : "")">Returned</a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No loan records found.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm rounded">
+            <thead class="table-light">
+                <tr>
+                    <th>Member</th>
+                    <th>Book</th>
+                    <th>Borrowed</th>
+                    <th>Due</th>
+                    <th>Returned</th>
+                    <th>Status</th>
+                    <th>Fine</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var record in Model)
+                {
+                    <tr>
+                        <td>@(record.User?.FullName ?? record.User?.Email ?? "Unknown")</td>
+                        <td>@(record.Book?.Title ?? "Unknown")</td>
+                        <td>@record.BorrowDate.ToString("MMM dd, yyyy")</td>
+                        <td>@record.DueDate.ToString("MMM dd, yyyy")</td>
+                        <td>@(record.ReturnDate?.ToString("MMM dd, yyyy") ?? "-")</td>
+                        <td>
+                            @if (record.Status == BorrowStatus.Returned)
+                            {
+                                <span class="badge bg-success">Returned</span>
+                            }
+                            else if (record.Status == BorrowStatus.Overdue)
+                            {
+                                <span class="badge bg-danger">Overdue</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Borrowed</span>
+                            }
+                        </td>
+                        <td>
+                            @if (record.FineAmount > 0)
+                            {
+                                <span class="@(record.IsFinePaid ? "text-muted" : "text-danger fw-bold")">
+                                    @record.FineAmount.ToString("C")
+                                </span>
+                                @if (!record.IsFinePaid)
+                                {
+                                    <div><span class="badge bg-danger">Unpaid</span></div>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">&mdash;</span>
+                            }
+                        </td>
+                        <td>
+                            @if (record.FineAmount > 0 && !record.IsFinePaid)
+                            {
+                                <form asp-action="PayFine" method="post">
+                                    <input type="hidden" name="id" value="@record.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Mark Paid</button>
+                                </form>
+                            }
+                            else if (record.Status != BorrowStatus.Returned)
+                            {
+                                <form asp-action="ReturnBook" method="post">
+                                    <input type="hidden" name="id" value="@record.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Return</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

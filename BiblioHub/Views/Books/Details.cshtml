@@ -1,0 +1,62 @@
+@model Book
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="row g-4">
+    <div class="col-md-4">
+        @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+        {
+            <img src="@Model.CoverImageUrl" class="img-fluid rounded shadow-sm" alt="@Model.Title" />
+        }
+        else
+        {
+            <div class="book-cover-placeholder rounded" style="height:320px; font-size:5rem;"><i class="bi bi-book"></i></div>
+        }
+    </div>
+    <div class="col-md-8">
+        <span class="badge badge-genre mb-2">@Model.Genre</span>
+        <h2>@Model.Title</h2>
+        <h5 class="text-muted mb-3">by @Model.Author</h5>
+
+        <p>@Model.Description</p>
+
+        <ul class="list-unstyled">
+            <li><strong>ISBN:</strong> @Model.ISBN</li>
+            <li><strong>Publisher:</strong> @Model.Publisher</li>
+            <li><strong>Published Year:</strong> @Model.PublishedYear</li>
+            <li><strong>Copies:</strong> @Model.AvailableCopies available of @Model.TotalCopies total</li>
+        </ul>
+
+        <div class="d-flex gap-2 mt-4">
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                @if (Model.IsAvailable)
+                {
+                    <form asp-controller="Borrow" asp-action="BorrowBook" method="post">
+                        <input type="hidden" name="bookId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-success"><i class="bi bi-bookmark-check"></i> Borrow this Book</button>
+                    </form>
+                }
+                else
+                {
+                    <button class="btn btn-secondary" disabled>Not Available</button>
+                }
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Books", new { id = Model.Id })" class="btn btn-outline-success">
+                    Log in to Borrow
+                </a>
+            }
+
+            @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Librarian))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Edit</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+            }
+        </div>
+
+        <a asp-action="Index" class="d-inline-block mt-4"><i class="bi bi-arrow-left"></i> Back to Catalog</a>
+    </div>
+</div>

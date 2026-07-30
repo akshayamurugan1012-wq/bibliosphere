@@ -1,0 +1,64 @@
+@model List<Book>
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="hero mb-5">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold">Welcome to BiblioHub</h1>
+            <p class="lead">Discover, borrow, and manage books with ease. Your library, organized.</p>
+            <a asp-controller="Books" asp-action="Index" class="btn btn-light btn-lg mt-2">
+                <i class="bi bi-search"></i> Browse the Catalog
+            </a>
+        </div>
+        <div class="col-md-4 text-center d-none d-md-block">
+            <i class="bi bi-book" style="font-size: 8rem; opacity: 0.85;"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row text-center mb-5 g-3">
+    <div class="col-md-4">
+        <div class="card stat-card bg-books p-3">
+            <h2 class="mb-0">@ViewBag.TotalBooks</h2>
+            <div>Titles in Catalog</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card bg-members p-3">
+            <h2 class="mb-0">@ViewBag.TotalCopies</h2>
+            <div>Total Copies</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card bg-borrowed p-3">
+            <h2 class="mb-0">@ViewBag.AvailableCopies</h2>
+            <div>Available Right Now</div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Recently Added</h3>
+<div class="row g-4">
+    @foreach (var book in Model)
+    {
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <div class="card book-card">
+                @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                {
+                    <img src="@book.CoverImageUrl" class="card-img-top" style="height:180px; object-fit:cover;" alt="@book.Title" />
+                }
+                else
+                {
+                    <div class="book-cover-placeholder"><i class="bi bi-book"></i></div>
+                }
+                <div class="card-body">
+                    <h6 class="card-title mb-1">@book.Title</h6>
+                    <p class="card-text text-muted small mb-2">@book.Author</p>
+                    <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn btn-sm btn-outline-success w-100">View</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

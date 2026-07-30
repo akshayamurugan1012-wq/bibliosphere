@@ -1,0 +1,79 @@
+@model List<BorrowRecord>
+@{
+    ViewData["Title"] = "My Books";
+}
+
+<h2 class="mb-4"><i class="bi bi-bookmark-heart"></i> My Books</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You haven't borrowed any books yet. <a asp-controller="Books" asp-action="Index">Browse the catalog</a> to get started.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm rounded">
+            <thead class="table-light">
+                <tr>
+                    <th>Book</th>
+                    <th>Borrowed On</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Fine</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var record in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Books" asp-action="Details" asp-route-id="@record.BookId">
+                                @(record.Book?.Title ?? "Unknown")
+                            </a>
+                        </td>
+                        <td>@record.BorrowDate.ToString("MMM dd, yyyy")</td>
+                        <td>@record.DueDate.ToString("MMM dd, yyyy")</td>
+                        <td>
+                            @if (record.Status == BorrowStatus.Returned)
+                            {
+                                <span class="badge bg-success">Returned</span>
+                            }
+                            else if (record.Status == BorrowStatus.Overdue)
+                            {
+                                <span class="badge bg-danger">Overdue (@record.DaysOverdue d)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Borrowed</span>
+                            }
+                        </td>
+                        <td>
+                            @if (record.FineAmount > 0)
+                            {
+                                <span class="@(record.IsFinePaid ? "text-muted" : "text-danger fw-bold")">
+                                    @record.FineAmount.ToString("C") @(record.IsFinePaid ? "(paid)" : "(unpaid)")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">&mdash;</span>
+                            }
+                        </td>
+                        <td>
+                            @if (record.Status != BorrowStatus.Returned)
+                            {
+                                <form asp-controller="Borrow" asp-action="ReturnBook" method="post">
+                                    <input type="hidden" name="id" value="@record.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Return</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
